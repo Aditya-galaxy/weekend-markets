@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getBoard, getListings, score, type Call } from "@/lib/data";
@@ -25,6 +26,7 @@ export default function Scorecard() {
 }
 
 async function Weekends() {
+  await connection(); // needs the CoinGecko key, which only exists at runtime
   const [board, treasury] = await Promise.all([getListings().then(getBoard), getTreasuryBoard()]);
   const byWeekend = new Map<string, Call[]>();
   for (const c of [...board.rows, ...treasury.rows].flatMap((r) => r.calls)) {

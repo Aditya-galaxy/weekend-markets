@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
 import { getBoard, getListings, score, type Board, type Row } from "@/lib/data";
@@ -23,6 +24,7 @@ export default function Home() {
 }
 
 async function BoardView() {
+  await connection(); // needs the CoinGecko key, which only exists at runtime
   const board = await getBoard(await getListings());
   const all = score(board.rows.flatMap((r) => r.calls));
   return (

@@ -1,9 +1,11 @@
+import { connection } from "next/server";
 import { ImageResponse } from "next/og";
 import { getChainMarkets, getWeekend } from "@/lib/weekend";
 import { usd } from "@/lib/format";
 
 // Square card for the Blink: the question, the market's odds and the model's.
 export async function GET(_req: Request, { params }: { params: Promise<{ ticker: string }> }) {
+  await connection();
   const ticker = (await params).ticker.toUpperCase();
   const [markets, w] = await Promise.all([getChainMarkets().catch(() => []), getWeekend().catch(() => null)]);
   const now = Date.now() / 1000;
