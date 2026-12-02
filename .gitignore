@@ -48,3 +48,6 @@ dist/
 
 # devnet builder keypair
 /.keys/
+
+# submission kit (video, drafts)
+/submission/
