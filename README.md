@@ -18,7 +18,9 @@ Built for the Solana Foundation **Perps & Prediction Markets** hackathon (Dec 20
 
 | | |
 |---|---|
-| Live demo | `SITE_URL` *(set at deploy)* |
+| Live demo | https://weekend-markets-761390104675.us-central1.run.app |
+| Blink (any stock, e.g. TSLA) | [open in dial.to](https://dial.to/?action=solana-action:https://weekend-markets-761390104675.us-central1.run.app/api/actions/trade/TSLA&cluster=devnet) |
+| Keeper runs (public logs) | [GitHub Actions](https://github.com/Aditya-galaxy/weekend-markets/actions/workflows/keeper.yml) |
 | Demo video | *(link)* |
 | Keeper wallet (creates and settles every market) | [`2gGaDF…Z6D7`](https://solscan.io/account/2gGaDFR3wUDBnPVkF2oVbaU9aqyJPeczFSvAkEj1Z6D7?cluster=devnet) |
 | Market engine | Predict pm-AMM, program [`GV1FM…N16y`](https://solscan.io/account/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet) |

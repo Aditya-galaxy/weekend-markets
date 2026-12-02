@@ -22,6 +22,9 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const fail = (message: string, status = 400) => json({ message }, status);
 const pctP = (p: number) => `${Math.round(p * 100)}%`;
 
+/** Public origin: behind Cloud Run, req.url is the container's 0.0.0.0:8080. */
+const siteOrigin = (req: Request) => process.env.SITE_URL ?? new URL(req.url).origin;
+
 type Ctx = { params: Promise<{ ticker: string }> };
 export const OPTIONS = () => new Response(null, { headers: HEADERS });
 
@@ -36,7 +39,7 @@ async function marketFor(ticker: string): Promise<ChainMarket | null> {
 
 export async function GET(req: Request, { params }: Ctx) {
   const ticker = (await params).ticker.toUpperCase();
-  const origin = new URL(req.url).origin;
+  const origin = siteOrigin(req);
   const [m, w] = await Promise.all([marketFor(ticker), getWeekend().catch(() => null)]);
   const icon = `${origin}/api/og/${ticker}`;
   const base = `/api/actions/trade/${ticker}`;
@@ -98,7 +101,7 @@ export async function POST(req: Request, { params }: Ctx) {
   if (url.searchParams.get("faucet")) {
     const r = await fetch(FAUCET_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: account.toBase58(), role: "player" }) });
     const fb = await r.json().catch(() => ({}));
-    await fetch(`${url.origin}/api/gas`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: account.toBase58() }) }).catch(() => null);
+    await fetch(`${siteOrigin(req)}/api/gas`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: account.toBase58() }) }).catch(() => null);
     return json({ type: "post", message: r.ok ? `+${fb.amount ?? 1000} test USDC on devnet. Now pick a side.` : `Faucet: ${fb.error ?? r.status}` });
   }
 
