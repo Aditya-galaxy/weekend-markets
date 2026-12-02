@@ -111,8 +111,10 @@ function ForecastTable({ board }: { board: Board }) {
                 {r.symbol} · {dexName(r.dex)} · ${compact(r.liquidity)} deep
                 {r.otherIssuers > 0 && <> · +{r.otherIssuers} issuer{r.otherIssuers > 1 ? "s" : ""}</>}
               </td>
-              <td className="px-4 py-3 text-right">
-                <a href={jupiterUrl(r.mint)} target="_blank" rel="noreferrer" className="text-xs text-accent hover:underline">Trade on Jupiter ↗</a>
+              <td className="whitespace-nowrap px-4 py-3 text-right text-xs">
+                <Link href={`/call/${r.ticker}`} className="font-medium text-accent hover:underline">Call it</Link>
+                <span className="text-muted"> · </span>
+                <a href={jupiterUrl(r.mint)} target="_blank" rel="noreferrer" className="text-muted hover:underline">Jupiter ↗</a>
               </td>
             </tr>
           ))}

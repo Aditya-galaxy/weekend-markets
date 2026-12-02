@@ -7,6 +7,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3217"),
   title: "Monday Open",
   description: "Wall Street is closed. Solana isn't. What tokenized stocks on Solana say US stocks will open at.",
 };
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="font-semibold tracking-tight text-base">Monday Open</Link>
             <Link href="/" className="text-muted hover:text-ink">Next open</Link>
             <Link href="/scorecard" className="text-muted hover:text-ink">Scorecard</Link>
+            <Link href="/calls" className="text-muted hover:text-ink">Leaderboard</Link>
           </nav>
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>

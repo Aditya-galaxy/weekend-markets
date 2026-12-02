@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTreasuryBoard, type Confidence, type TreasuryRow } from "@/lib/treasury";
 import { score } from "@/lib/data";
 import { compact, pct, tone, usd } from "@/lib/format";
@@ -39,7 +40,7 @@ export async function TreasurySection({ marketOpen }: { marketOpen: boolean }) {
 
       {!marketOpen && (
         <div className="overflow-x-auto rounded-lg border border-line bg-panel">
-          <table className="w-full min-w-[720px] text-sm">
+          <table className="w-full min-w-[780px] text-sm">
             <thead className="text-left text-xs text-muted">
               <tr className="border-b border-line">
                 <th className="px-4 py-3 font-normal">Stock</th>
@@ -48,6 +49,7 @@ export async function TreasurySection({ marketOpen }: { marketOpen: boolean }) {
                 <th className="px-4 py-3 text-right font-normal">Coin since close</th>
                 <th className="px-4 py-3 text-right font-normal">Implied open</th>
                 <th className="px-4 py-3 text-right font-normal">Call strength</th>
+                <th className="px-4 py-3" />
               </tr>
             </thead>
             <tbody>
@@ -83,6 +85,9 @@ function Line({ r }: { r: TreasuryRow }) {
       <td className={`num px-4 py-3 text-right ${tone(r.coinMove)}`}>{pct(r.coinMove)}</td>
       <td className="num px-4 py-3 text-right font-medium">{usd(r.impliedOpen)}</td>
       <td className={`px-4 py-3 text-right text-xs ${r.confidence ? CONF[r.confidence] : "text-muted"}`}>{r.confidence ?? "—"}</td>
+      <td className="px-4 py-3 text-right text-xs">
+        <Link href={`/call/${r.ticker}`} className="font-medium text-accent hover:underline">Call it</Link>
+      </td>
     </tr>
   );
 }
