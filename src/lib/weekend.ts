@@ -121,7 +121,7 @@ function toChain(pda: PublicKey, m: MarketAccount): ChainMarket | null {
 let chainCache: { at: number; data: ChainMarket[] } | null = null;
 
 /** Every Weekend Markets market: pm-AMM markets whose authority is our keeper, read in one RPC call. */
-export async function getChainMarkets(maxAgeMs = 15_000): Promise<ChainMarket[]> {
+export async function getChainMarkets(maxAgeMs = 5_000): Promise<ChainMarket[]> {
   if (chainCache && Date.now() - chainCache.at < maxAgeMs) return chainCache.data;
   if (inflight) return inflight;
   inflight = readChainMarkets()
