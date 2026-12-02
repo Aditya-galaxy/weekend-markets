@@ -13,7 +13,8 @@ const { capitalPhi, i80f48ToNumber } = require("@pm-amm/sdk/math");
 const { client, resolveWithEvidence } = require("./pm.cjs");
 
 const APP_URL = process.env.APP_URL || "http://localhost:3219";
-const LIQUIDITY = Number(process.env.WM_LIQUIDITY || 80); // mUSDC per market
+const LIQUIDITY = Number(process.env.WM_LIQUIDITY || 80); // mUSDC seeded per market at creation
+const TARGET = Number(process.env.WM_TARGET_LIQUIDITY || 300); // mUSDC per market once the faucet allows
 const FAUCET = "https://pm-amm-devnet.vercel.app/api/faucet";
 const args = new Set(process.argv.slice(2));
 const TEST = args.has("--test");
@@ -89,7 +90,22 @@ async function topUp(c, need) {
     }
   }
 
-  // 2. Resolve
+  // 2. Deepen: the faucet gives 1,000 mUSDC an hour, so markets start thin and get topped up over later passes,
+  //    once each, up to TARGET deposited in total (the dynamic pm-AMM then releases it back as √(T−t) decays).
+  if (!DRY) {
+    const open = mine.filter((x) => !x.m.resolved && x.m.endTs.toNumber() * 1000 > Date.now() + 3600_000);
+    let bal = open.length ? await topUp(c, 1) : 0;
+    for (const x of open) {
+      const lp = await c.pm.fetchLpPosition(x.pda, c.kp.publicKey).catch(() => null);
+      const deposited = lp ? Number(lp.collateralDeposited.toString()) / 1e6 : 0;
+      const add = Math.floor(Math.min(TARGET - deposited, bal - 5));
+      if (add < 20) continue;
+      try { log("deepen", x.name, `+${add}`, await c.pm.send.depositLiquidity(x.pda, add)); bal -= add; }
+      catch (e) { log("  deepen failed", e.message); }
+    }
+  }
+
+  // 3. Resolve
   for (const x of mine) {
     if (x.m.resolved || x.m.endTs.toNumber() * 1000 > now) continue;
     // Weekend sessions come graded by the app (with the model's call); otherwise read the official open directly.

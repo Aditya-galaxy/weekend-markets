@@ -33,8 +33,9 @@ function OddsBar({ market, model }: { market: number; model: number | null }) {
   );
 }
 
-export function MarketTable({ stocks }: { stocks: StockInfo[] }) {
-  const { markets, positions, trade, claim, busy, amount, ready } = useTrading();
+export function MarketTable({ stocks, only }: { stocks: StockInfo[]; only?: string }) {
+  const { markets: all, positions, trade, claim, busy, amount, ready } = useTrading();
+  const markets = only ? all.filter((m) => m.ticker === only) : all;
   const byTicker = new Map(stocks.map((s) => [s.ticker, s]));
   const now = Date.now() / 1000;
   const live = markets.filter((m) => !m.resolved && m.endTs > now);

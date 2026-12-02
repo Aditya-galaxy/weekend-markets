@@ -1,0 +1,24 @@
+# Runs the Weekend Markets keeper every 15 minutes from Friday to Tuesday (UTC): it opens markets at Friday's
+# close, deepens their liquidity, and settles them after the open. Devnet only. Each run's log is public here.
+name: keeper
+on:
+  schedule:
+    - cron: "*/15 * * * 5,6,0,1,2"
+  workflow_dispatch:
+concurrency: keeper
+jobs:
+  pass:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/keeper.cjs
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          BUILDER_KEYPAIR: ${{ secrets.BUILDER_KEYPAIR }}
+          SOLANA_RPC_URL: ${{ vars.SOLANA_RPC_URL || 'https://api.devnet.solana.com' }}
