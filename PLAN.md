@@ -20,6 +20,31 @@ Wall Street is closed.
 - Pyth lists `Crypto.TSLAX/TSLA.RR`, a ratio feed. **Tokens may not be 1 share each** (dividend reinvestment
   multipliers). The premium must use each issuer's ratio, or the numbers will be wrong. Find the source for each issuer.
 
+## Pivot (2026-12-02): Monday Open
+
+The plain premium board already exists (stocksonsolana.com, Stocklana). The product is now **Monday Open**: a forecast of
+the next US open from what traded over the weekend, with a public scorecard. Built so far: `/` (next open, token
+forecasts plus a crypto-treasury section with call strength) and `/scorecard` (token and treasury calls per weekend). Screens below are partly superseded.
+
+### Test: crypto-treasury forecast (2026-12-02)
+
+Weekend crypto move (Fri close → Sun 20:00 ET, CoinGecko hourly) vs Monday gap, 13 weekends (Sep–Nov 2026),
+treasury companies taken from CoinGecko `/companies/public_treasury`. Direction measured on gaps >1%:
+
+| Group | Stocks | Direction right | Corr |
+|---|---|---|---|
+| BTC treasuries | MSTR XXI ASST CEPO MARA ABTC CLSK HUT | 59/66 (89%) | 0.70 |
+| ETH treasuries | BMNR SBET BTBT BTCS FGNX | 33/39 (85%) | 0.78 |
+| SOL treasuries | FWDI DFDV UPXI HSDT | 23/36 (64%) | 0.56 |
+| Control: big tech vs BTC | AAPL MSFT AMZN GOOGL META NVDA | 23/34 (68%) | 0.40 |
+
+- Majority right in 11 of 13 weekends; near-perfect when BTC moved >1.5%, coin-flip when it moved <1%.
+- Without the 20 Nov weekend: treasuries 79%, control 61%, so the link is beyond general risk mood.
+- Only MSTR has both a liquid token and treasury data; on its 6 weekends the two forecasts never disagreed
+  (both wrong on 30 Nov). The value is **coverage**: most treasury stocks (BMNR, SBET, FWDI, DFDV…) have no
+  Solana token, and crypto history goes back further than token pools.
+- Script: scratchpad `wk/treasury.py` (not in repo yet).
+
 ## Screens
 
 1. **Board**: every stock with ≥1 Solana token. Columns: real price · market open/closed · best token
