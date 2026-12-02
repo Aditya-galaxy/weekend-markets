@@ -12,7 +12,7 @@ export function GET() {
   return new Response(
     JSON.stringify({
       rules: [
-        { pathPattern: "/call/*", apiPath: "/api/actions/call/*" },
+        { pathPattern: "/m/*", apiPath: "/api/actions/trade/*" },
         { pathPattern: "/api/actions/**", apiPath: "/api/actions/**" },
       ],
     }),

@@ -86,7 +86,7 @@ function Line({ r }: { r: TreasuryRow }) {
       <td className="num px-4 py-3 text-right font-medium">{usd(r.impliedOpen)}</td>
       <td className={`px-4 py-3 text-right text-xs ${r.confidence ? CONF[r.confidence] : "text-muted"}`}>{r.confidence ?? "—"}</td>
       <td className="px-4 py-3 text-right text-xs">
-        <Link href={`/call/${r.ticker}`} className="font-medium text-accent hover:underline">Call it</Link>
+        <Link href={`/m/${r.ticker}`} className="font-medium text-accent hover:underline">Trade</Link>
       </td>
     </tr>
   );
