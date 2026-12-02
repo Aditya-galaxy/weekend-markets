@@ -20,7 +20,10 @@ export async function POST(req: Request) {
   }
   const now = Date.now();
   if (now - (seen.get(wallet.toBase58()) ?? 0) < 3_600_000) return Response.json({ error: "one drip per hour" }, { status: 429 });
-  if (now - hourStart > 3_600_000) (hourStart = now), (hourCount = 0);
+  if (now - hourStart > 3_600_000) {
+    hourStart = now;
+    hourCount = 0;
+  }
   if (hourCount >= 200) return Response.json({ error: "drip busy, try later" }, { status: 429 });
 
   const connection = new Connection(DEVNET_RPC, "confirmed");

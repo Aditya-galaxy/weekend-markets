@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Node keeper scripts are CommonJS on purpose (@anchor-lang/core is CJS).
+    "scripts/**",
+    // Vendored from Predict's builder kit.
+    "src/lib/pm/helpers.ts",
+    "src/lib/pm/burner.ts",
   ]),
 ]);
 

@@ -88,8 +88,8 @@ export function TradingProvider({ initial, children }: { initial: ChainMarket[];
     const kp = loadOrCreateBurner();
     kpRef.current = kp;
     clientRef.current = createBurnerClient(connection, kp);
-    setWallet(kp.publicKey);
     (async () => {
+      setWallet(kp.publicKey);
       const { balances: b0, fund } = await ensureFunded(connection, kp.publicKey);
       let b = b0;
       if (b.sol < 0.004) {
@@ -102,15 +102,14 @@ export function TradingProvider({ initial, children }: { initial: ChainMarket[];
       if (fund?.funded) setToast({ kind: "ok", text: `Your test wallet got ${fund.usdc} test USDC.`, sig: fund.signature });
       setReady(true);
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connection]);
 
   // Poll every 20 s while the tab is visible (the public devnet RPC rate-limits).
   useEffect(() => {
     if (!ready) return;
-    refresh();
+    const first = setTimeout(refresh, 0);
     const id = setInterval(() => document.visibilityState === "visible" && refresh(), 20_000);
-    return () => clearInterval(id);
+    return () => (clearTimeout(first), clearInterval(id));
   }, [ready, refresh]);
 
   const run = useCallback(

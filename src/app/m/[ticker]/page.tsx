@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -26,6 +27,7 @@ export default function MarketPage({ params }: Props) {
 }
 
 async function Market({ params }: Props) {
+  await connection(); // live chain data: render per request
   const ticker = (await params).ticker.toUpperCase();
   const [w, markets, res] = await Promise.all([getWeekend(), getChainMarkets().catch(() => []), getResolutions().catch(() => [])]);
   const mine = markets.filter((m) => m.ticker === ticker);

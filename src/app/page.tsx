@@ -1,6 +1,7 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
-import { getChainMarkets, getWeekend } from "@/lib/weekend";
+import { getChainMarkets, getWeekend, liveMarkets } from "@/lib/weekend";
 import { MarketsClient } from "@/components/markets-client";
 import { Countdown } from "@/components/market-table";
 import { nyClock, nyDay } from "@/lib/format";
@@ -28,10 +29,9 @@ export default function Home() {
 }
 
 async function Live() {
+  await connection(); // live chain data: render per request
   const [w, markets] = await Promise.all([getWeekend(), getChainMarkets().catch(() => [])]);
-  const now = Date.now() / 1000;
-  const live = markets.filter((m) => !m.resolved && m.endTs > now);
-  const closesAt = live.length ? Math.min(...live.map((m) => m.endTs)) * 1000 : null;
+  const { live, closesAt } = liveMarkets(markets);
   const stocks = w.stocks.map(({ ticker, name, image, via, close, move, fair }) => ({ ticker, name, image, via, close, move, fair }));
   return (
     <>

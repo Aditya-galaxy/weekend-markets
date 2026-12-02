@@ -3,20 +3,26 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTrading } from "./trading";
-import type { ChainMarket } from "@/lib/weekend";
 
 export type StockInfo = { ticker: string; name: string; image: string | null; via: string; close: number | null; move: number | null; fair: number | null };
 
 const pctP = (p: number | null) => (p === null ? "—" : `${Math.round(p * 100)}%`);
 const signed = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v * 100).toFixed(2)}%`);
 
-export function Countdown({ to }: { to: number }) {
+/** Current time, ticking every `ms`; null on the server and first paint (avoids a hydration mismatch). */
+function useNow(ms: number): number | null {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
+    const tick = () => setNow(Date.now());
+    const first = setTimeout(tick, 0);
+    const id = setInterval(tick, ms);
+    return () => (clearTimeout(first), clearInterval(id));
+  }, [ms]);
+  return now;
+}
+
+export function Countdown({ to }: { to: number }) {
+  const now = useNow(1000);
   if (now === null) return <span className="num">—</span>;
   const s = Math.max(0, Math.floor((to - now) / 1000));
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
@@ -37,7 +43,7 @@ export function MarketTable({ stocks, only }: { stocks: StockInfo[]; only?: stri
   const { markets: all, positions, trade, claim, busy, amount, ready } = useTrading();
   const markets = only ? all.filter((m) => m.ticker === only) : all;
   const byTicker = new Map(stocks.map((s) => [s.ticker, s]));
-  const now = Date.now() / 1000;
+  const now = (useNow(15_000) ?? 0) / 1000;
   const live = markets.filter((m) => !m.resolved && m.endTs > now);
   const settled = markets.filter((m) => m.resolved || m.endTs <= now).slice(0, 24);
 

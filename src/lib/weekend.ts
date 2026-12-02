@@ -144,6 +144,13 @@ async function readChainMarkets(): Promise<ChainMarket[]> {
   return all.map((a) => toChain(a.publicKey, a.account)).filter((x) => x !== null).sort((a, b) => b.endTs - a.endTs || a.ticker.localeCompare(b.ticker));
 }
 
+/** Markets still trading, and when the first of them closes (ms). */
+export function liveMarkets(ms: ChainMarket[]): { live: ChainMarket[]; closesAt: number | null } {
+  const now = Date.now() / 1000;
+  const live = ms.filter((m) => !m.resolved && m.endTs > now);
+  return { live, closesAt: live.length ? Math.min(...live.map((m) => m.endTs)) * 1000 : null };
+}
+
 export async function getChainMarket(pda: string): Promise<{ market: MarketAccount; view: ChainMarket } | null> {
   const key = new PublicKey(pda);
   const m = await readClient().fetchMarket(key);

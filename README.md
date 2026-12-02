@@ -1,105 +1,157 @@
-# Monday Open
+# Weekend Markets
 
-**Wall Street is closed. Solana isn't.**
+**Wall Street is shut. Trade the open.**
 
-US stocks stop trading on Friday at 4pm New York time. Tokenized versions of those stocks (xStocks, Ondo, Backpack)
-keep trading on Solana all weekend, and so do the BTC, ETH and SOL that crypto-treasury companies hold. Monday Open
-turns those weekend moves into a forecast of where each stock will open, grades every past forecast in public, and
-lets anyone make their own call on-chain through a Solana Blink.
+The US stock market closes at 4pm New York time on Friday and stays shut for 65 hours. News keeps happening: tariffs,
+earnings leaks, a 6% bitcoin move on Saturday night. Anyone who wants to act on it has to wait until Monday.
 
-Built for **Long Tail: a Coingecko API Hackathon on Solana** (Superteam × Coingecko), Analytics, Data & Media track.
-All code was written from 1 Dec 2026 onwards.
+Weekend Markets opens a prediction market for each stock at Friday's close: **"Will TSLA open above $424.46 on
+Monday?"** The starting odds come from the tokenized stocks and crypto that keep trading on Solana all weekend.
+A pm-AMM keeps every market tradable until the opening bell, and each one settles at Monday's real 9:30am open,
+with the evidence written on-chain.
 
-## What it does
+> **Devnet only, test USDC only.** Markets run on Solana devnet with Predict's mock USDC, which has no value.
+> Nothing here is real money, investment advice or an offer to trade securities.
 
-| Page | What you see |
+Built for the Solana Foundation **Perps & Prediction Markets** hackathon (Dec 2026). Also entered for the
+**PREDICT pm-AMM** bounty, because the pm-AMM is the engine every market runs on.
+
+| | |
 |---|---|
-| `/` Next open | Every US stock with a liquid tokenized version on Solana: last close, the token's move since, the implied open. Below it, 17 crypto-treasury companies (Strategy, BitMine, SharpLink, Forward Industries…) priced off the coin they hold, with a call strength. |
-| `/scorecard` | Every past weekend: what the forecast said, how the stock actually opened, right or wrong. |
-| `/call/[ticker]` | A share page and Blink for one stock: "Opens higher ↑ / Opens lower ↓". |
-| `/calls` | Leaderboard read straight from Solana: every call, graded at the open. |
+| Live demo | `SITE_URL` *(set at deploy)* |
+| Demo video | *(link)* |
+| Keeper wallet (creates and settles every market) | [`2gGaDF…Z6D7`](https://solscan.io/account/2gGaDFR3wUDBnPVkF2oVbaU9aqyJPeczFSvAkEj1Z6D7?cluster=devnet) |
+| Market engine | Predict pm-AMM, program [`GV1FM…N16y`](https://solscan.io/account/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet) |
 
-### Does it work?
+## Built on Monday Open: what is new here
 
-Back-tested on 13 weekends (Sep to Nov 2026), direction measured on Monday gaps over 1%:
+Weekend Markets shares its core with **Monday Open**, my entry for the CoinGecko *Long Tail* hackathon, which
+forecasts the next US open from weekend moves on Solana and grades every forecast. Both projects were started on
+1 Dec 2026, and this repo was forked from Monday Open at commit `16df67e`.
 
-- **Tokenized stocks:** the token's weekend move called the direction about 3 times in 4 (the live scorecard shows the current count).
-- **BTC-treasury stocks** (MSTR, XXI, ASST, CEPO, MARA, ABTC, CLSK, HUT): 59 of 66 right (89%).
-- **ETH-treasury stocks** (BMNR, SBET, BTBT, BTCS, FGNX): 33 of 39 right (85%).
-- **SOL-treasury stocks** (FWDI, DFDV, UPXI, HSDT): 23 of 36 right (64%), the weakest group.
-- **Control**, big tech against BTC's move: 23 of 34 (68%). The treasury link is stronger than general risk mood.
+**Shared Monday Open core (built 1–2 Dec, also in the Long Tail entry):** `src/lib/{coingecko,yahoo,market,data,treasury,forecast}.ts`
+and the `/forecast` and `/scorecard` pages. They find every stock with a liquid tokenized version on Solana and price it
+from its deepest DEX pool. They also cover crypto-treasury stocks, priced from the BTC/ETH/SOL they hold. From these,
+they forecast the open and back-test each forecast.
 
-When the coin moved more than 1.5% the calls were close to perfect; under about 0.5% they are a coin flip, so the
-app labels each call strong, moderate or weak. The sample is small and stocks move together on the same weekend,
-so treat these as evidence, not proof. Not investment advice.
+**New in this entry (built during the hackathon), all about trading:**
 
-The forecast only uses moves made **before Sunday 8pm New York time**, when 24/5 brokers start trading US stocks
-again, so it only counts what was known on-chain first.
+- **Fair-odds model** (`src/lib/odds.ts`): turns the forecast into P(open > close), using each stock's past
+  forecast error and how much of the weekend is still to come.
+- **Market keeper** (`scripts/keeper.cjs`, `.github/workflows/keeper.yml`): opens one pm-AMM market per stock at Friday's
+  close, seeded at the model's odds and closing at the 9:30 ET open. It deepens liquidity as the faucet allows,
+  then settles each market from the official open with an on-chain evidence memo.
+- **One-tap trading** (`/`, `/m/[ticker]`): every visitor gets a funded devnet test wallet in the browser and can buy
+  HIGHER or LOWER, sell, and claim winnings without installing anything. A gas drip covers fees.
+- **Trade Blink** (`/api/actions/trade/[ticker]`): the same market as a Solana Action, so it can be traded from
+  Phantom/Solflare on devnet, dial.to or a post on X. It has buttons for higher/lower, a custom amount, a test-USDC
+  top-up and claim-after-settlement.
+- **Results** (`/results`): every settled market read back from Solana, with Brier scores comparing the starting
+  odds, the traders' final odds and the model.
+- Monday Open's memo-only "call the open" Blink is removed here; the Long Tail entry keeps it.
 
-## How Coingecko API is used
+## How a weekend runs
 
-Coingecko data is the core of every page. All calls run on the server (`src/lib/coingecko.ts`); the key never
-reaches the browser.
+```
+Fri 16:00 ET   US close
+Fri 16:05      keeper: "TSLA opens above 424.46 on 2026-12-07", seeded at the model's odds, 80 test USDC of liquidity
+Fri–Sun        people trade HIGHER / LOWER on the site or through the Blink; the model's odds update live next to the market's
+                 keeper tops each market up to 300 test USDC as the faucet allows
+Mon 09:30      trading stops (market endTs = the open)
+Mon 09:45      keeper reads the official open and resolves YES/NO, writing the evidence in the same transaction:
+                 weekend-markets:v1:resolve:TSLA:2026-12-07:close=424.46:open=419.10:NO:start=0.412:mkt=0.318:model=0.297:src=yahoo
+Mon onward     winners claim 1 test USDC per share; /results scores starting odds vs traders vs model
+```
 
-| Endpoint | Used for |
-|---|---|
-| `/coins/markets?category=tokenized-stock` | The universe: 500 tokenized stocks and their volumes |
-| `/coins/list?include_platform=true` | Each token's Solana mint address (227 have one) |
-| `/onchain/networks/solana/tokens/{mint}/pools` | Every Solana pool for each token; the app prices off the deepest USDC/USDT/SOL pool |
-| `/onchain/networks/solana/pools/{pool}/ohlcv/hour` | Hourly token prices: the price at Friday's close, Sunday 8pm and now |
-| `/companies/public_treasury/{bitcoin,ethereum,solana}` | Which public companies hold BTC/ETH/SOL and how much |
-| `/coins/{coin}/market_chart?days=90` | Hourly BTC, ETH and SOL prices for the treasury forecast |
+There is no database. Markets are found on-chain by their authority (the keeper) and their name, positions come from
+token accounts, and results come from the keeper's own memos.
 
-Every screen that shows the data says **"Data by Coingecko API"**.
+## Why the pm-AMM
 
-## How Solana is used
+Predict's pm-AMM implements Paradigm's pm-AMM (Moallemi & Robinson, 2024). It assumes the outcome is decided by
+whether a score that moves like a random walk ends above zero at a deadline, and it prices YES at Φ(Z / σ√(T−t)).
 
-- **Tokenized-stock prices come from Solana DEX pools** (Raydium, Orca, Meteora…), via Coingecko's on-chain API.
-- **The Blink is a Solana Action** (`src/app/api/actions/call/[ticker]/route.ts`, `/actions.json`). `GET` returns
-  the buttons and the share card; `POST` returns a transaction for the caller's wallet to sign.
-- **Calls live on Solana, with no database.** Each call is a transaction with an SPL Memo
-  (`monday-open:v1:TSLA:up:2026-12-07`) plus a 0 SOL self-transfer that carries a fixed reference address as a
-  read-only account. The caller pays only the network fee; nothing is bet.
-- **The leaderboard reads the chain** (`src/lib/solana.ts`): `getSignaturesForAddress(reference)` finds every call,
-  the memo gives the stock and direction, and the fee payer is the caller. Calls are graded against the real open.
-- **Trade links** open the token on Jupiter.
+A weekend gap market fits that model almost exactly:
+
+- **The score is the price minus the strike.** Here it is the stock's gap from Friday's close, and it moves all weekend
+  as the tokenized stock and the crypto move on Solana.
+- **The deadline is fixed:** 9:30am ET Monday. The **dynamic** pm-AMM shrinks liquidity as √(T−t), so LPs aren't
+  wiped out by the last-minute volatility that a constant-product or LMSR pool would suffer just before the open.
+- **The starting odds use the same model as the AMM.** The keeper seeds each market with
+  `initialPriceBps = Φ(μ/σ)`, where μ is Monday Open's forecast move and σ is its residual error plus the weekend still
+  to come. The market and the model speak the same Gaussian language, so the gap between them reads as real
+  disagreement rather than a mismatch between pricing curves.
+- **Liquidity bootstraps itself.** An order book would need market makers on a Saturday. The AMM always quotes, and
+  the keeper is its only LP.
+
+## Why Solana
+
+- The information comes from Solana. Tokenized stocks (xStocks, Ondo, Backpack) trade in Solana DEX pools around
+  the clock, and that is what the model reads.
+- Weekend trades need to be instant and nearly free: hundreds of small trades in a few seconds each.
+- Blinks put the market where the weekend conversation happens, in a post on X, with no app to install.
+
+## The fair-odds model
+
+`P(open > close) = Φ( μ / √(σ_res² + f · σ_move²) )`, clamped to 1–99% (the program's limit).
+
+- **μ**: Monday Open's implied move. For stocks with a Solana token it is the token's move since the close; for
+  crypto-treasury stocks it is the move of the coin they hold.
+- **σ_res²**: the forecast's mean squared error on past weekends for that stock, shrunk toward the pooled value
+  (5 pseudo-weekends), so that three weekends don't decide it alone.
+- **σ_move² · f**: the typical size of the weekend move, times the share of the information window still to come
+  (1 at Friday's close, 0 at Sunday 8pm ET, when 24/5 brokers reopen US stocks).
+
+At Friday's close the model usually says close to 50%, which is honest. On a weekend when bitcoin falls 5%, it
+says strongly LOWER for Strategy and the other treasury stocks. The site shows the model next to the market so
+traders can see where they disagree with it.
 
 ## Run it
 
 Requires Node 20+.
 
 ```bash
-git clone <this repo> && cd long-tail
+git clone <this repo> && cd weekend-markets
 npm install
-cp .env.example .env   # then put your Coingecko API key in .env
+cp .env.example .env   # add your CoinGecko API key (server-side only)
 npm run dev            # http://localhost:3000
 ```
 
-`.env` settings:
-
 | Variable | Required | |
 |---|---|---|
-| `COINGECKO_API_KEY` | yes | A Coingecko Pro/Analyst key (the on-chain and treasury endpoints need it) |
-| `SITE_URL` | for deploys | Public URL, used for share images |
-| `SOLANA_RPC_URL` | no | Defaults to the public mainnet RPC; set a devnet URL to test on devnet |
+| `COINGECKO_API_KEY` | yes | CoinGecko Pro/Analyst key for the Monday Open forecasts. Only the server uses it. |
+| `SITE_URL` | for deploys | Public URL, for share images and Blink links |
+| `SPONSOR_KEYPAIR` | optional | Devnet-only keypair (JSON array) that drips 0.01 devnet SOL to test wallets for fees |
+| `NEXT_PUBLIC_SOLANA_RPC_URL` | optional | Your own devnet RPC; the public one rate-limits |
+| `NEXT_PUBLIC_WM_AUTHORITY` | optional | The keeper's public key, if you run your own keeper |
 
-The Blink needs a public URL to render in [dial.to](https://dial.to) or on X; locally you can call the Action API
-directly:
+Run the keeper (one pass; schedule it every 15 minutes from Friday to Monday):
 
 ```bash
-curl http://localhost:3000/api/actions/call/TSLA
+solana-keygen new -o .keys/builder-devnet.json        # devnet only, gitignored
+APP_URL=http://localhost:3000 node scripts/keeper.cjs
+APP_URL=http://localhost:3000 node scripts/keeper.cjs --test   # also creates short weekday "test" markets
 ```
+
+In CI the keypair comes from the `BUILDER_KEYPAIR` secret and the site URL from the `APP_URL` variable (see
+`.github/workflows/keeper.yml`).
 
 ## Stack and sources
 
-Next.js 16 (App Router, Cache Components), Tailwind, `@solana/kit`, `@solana-program/memo`, `@solana-program/system`.
-Stock opens and closes come from Yahoo Finance's public chart endpoint (delayed, unofficial; isolated in
-`src/lib/yahoo.ts` so it can be swapped). US market holidays are listed in `src/lib/market.ts`.
+- Next.js 16 (App Router, Cache Components), Tailwind
+- Predict pm-AMM program and `@pm-amm/sdk` (MIT). `src/lib/pm/helpers.ts` and `src/lib/pm/burner.ts` are copied
+  from Predict's builder kit, with attribution in each file.
+- `@solana/web3.js`, `@anchor-lang/core`, `@solana/spl-token`; Solana Actions spec 2.4 for the Blink
+- Data: CoinGecko API (tokenized-stock pools, hourly OHLCV, public treasuries, coin prices); Yahoo Finance's public
+  chart endpoint for official US opens and closes. **Data by Coingecko API.**
 
 ## Known limits
 
-- The treasury list is hand-picked from Coingecko's holders: companies whose value is mostly crypto. Operating
-  businesses such as Coinbase and Tesla are left out because their stock doesn't follow the coin.
-- Some tokens don't track exactly one share (issuers fold dividends in over time). Forecasts use the token's
-  *move*, so this doesn't affect them, but the token price itself isn't compared with the share price.
-- Hourly data means the Friday-close and Sunday-8pm prices are the nearest full hour.
+- **Resolution is trusted.** The keeper's key is the market authority. The evidence (close, open, source) is public
+  in the resolving transaction and anyone can check it against the exchange's open, but no oracle or dispute window
+  enforces it. A Pyth equity feed plus a challenge period is the natural next step.
+- **Devnet and test USDC.** That was deliberate: real-money markets on securities need licensing.
+- **Liquidity is thin.** Each market holds up to 300 test USDC, limited by the faucet's 1,000 an hour, so large
+  trades move the price a lot.
+- **Swaps carry Predict's 2% fee** on the USDC leg; it goes to Predict's DAO and to the market creator (the keeper).
+- **Yahoo's daily bars are unofficial.** The source is isolated in one function so it can be swapped for a licensed feed.

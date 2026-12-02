@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { getResolutions, type Resolution } from "@/lib/weekend";
 import { brier } from "@/lib/odds";
@@ -25,6 +26,7 @@ export default function Results() {
 }
 
 async function Table() {
+  await connection(); // live chain data: render per request
   const all = await getResolutions().catch(() => [] as Resolution[]);
   const showTest = all.every((r) => r.src.endsWith("-test"));
   const rows = all.filter((r) => showTest || !r.src.endsWith("-test"));
