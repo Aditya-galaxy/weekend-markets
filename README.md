@@ -27,7 +27,7 @@ Built for the Solana Foundation **Perps & Prediction Markets** hackathon (Dec 20
 
 Weekend Markets shares its core with **Monday Open**, my entry for the CoinGecko *Long Tail* hackathon, which
 forecasts the next US open from weekend moves on Solana and grades every forecast. Both projects were started on
-1 Dec 2026, and this repo was forked from Monday Open at commit `16df67e`.
+1 Dec 2026, and this repo was forked from Monday Open at commit `e1ea9bd` (the last Monday Open commit in this history).
 
 **Shared Monday Open core (built 1–2 Dec, also in the Long Tail entry):** `src/lib/{coingecko,yahoo,market,data,treasury,forecast}.ts`
 and the `/forecast` and `/scorecard` pages. They find every stock with a liquid tokenized version on Solana and price it
