@@ -1,0 +1,8 @@
+{
+  "hosting": {
+    "site": "weekend-markets",
+    "public": "firebase-public",
+    "ignore": ["**/.*"],
+    "rewrites": [{ "source": "**", "run": { "serviceId": "weekend-markets", "region": "us-central1" } }]
+  }
+}
